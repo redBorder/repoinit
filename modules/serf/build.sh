@@ -2,7 +2,7 @@
 
 source build_common.sh
 
-VERSION=${VERSION:="0.7.0"}
+VERSION=${VERSION:="0.11.0"}
 RELEASE=${RELEASE:="1"}
 PACKNAME=${PACKNAME:="serf"}
 CACHEDIR=${CACHEDIR:="/isos/ng/latest/rhel/9/x86_64"}
@@ -21,18 +21,17 @@ if [ "x$1" != "xforce" ]; then
         fi
 fi
 
-# First we need to download source
+# First we need to download source (upstream has no binaries since 0.8.2, the
+# agent is built from the source in the spec)
 rm -rf SOURCES
 mkdir SOURCES
-wget --no-check-certificate https://releases.hashicorp.com/${PACKNAME}/${VERSION}/${PACKNAME}_${VERSION}_linux_amd64.zip -O SOURCES/${PACKNAME}_${VERSION}_linux_amd64.zip
+wget https://github.com/hashicorp/${PACKNAME}/archive/v${VERSION}/${PACKNAME}-${VERSION}.tar.gz -O SOURCES/${PACKNAME}-${VERSION}.tar.gz
 ret=$?
 if [ $ret -ne 0 ]; then
-        echo "Error in getting serf ${PACKNAME}/${VERSION}/${PACKNAME}_${VERSION}_linux_amd64.zip... exiting"
+        echo "Error in getting serf source ${PACKNAME}-${VERSION}.tar.gz... exiting"
         exit 1
 fi
-pushd SOURCES &>/dev/null
-unzip ${PACKNAME}_${VERSION}_linux_amd64.zip
-popd &>/dev/null
+cp *.patch SOURCES/
 
 # Now it is time to create the source rpm
 /usr/bin/mock -r sdk9 \
