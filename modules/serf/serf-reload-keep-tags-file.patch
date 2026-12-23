@@ -1,0 +1,18 @@
+--- a/cmd/serf/command/agent/command.go
++++ b/cmd/serf/command/agent/command.go
+@@ -734,8 +734,13 @@
+ 	// Change the event handlers
+ 	c.scriptHandler.UpdateScripts(newConf.EventScripts())
+ 
+-	// Update the tags in serf
+-	if err := agent.SetTags(newConf.Tags); err != nil {
++	// Update the tags in serf. With a tags file the tags are not allowed in the
++	// configuration, so newConf.Tags is always empty: applying it would drop all
++	// the tags and overwrite the tags file with {} (hashicorp/serf#445). Keep
++	// the current tags, they are already in the tags file.
++	if newConf.TagsFile != "" {
++		c.Ui.Output("Using a tags file: keeping the current tags")
++	} else if err := agent.SetTags(newConf.Tags); err != nil {
+ 		c.Ui.Error(fmt.Sprintf("Failed to update tags: %v", err))
+ 		return newConf
+ 	}
